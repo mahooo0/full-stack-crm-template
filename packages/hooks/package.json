@@ -1,0 +1,23 @@
+{
+  "name": "@workspace/hooks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@workspace/services": "workspace:*",
+    "@workspace/types": "workspace:*",
+    "@workspace/utils": "workspace:*",
+    "@tanstack/react-query": "^5.60.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "5.7.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@workspace/ui/globals.css";
+
+@source "../../node_modules/@workspace/ui/src/**/*.{ts,tsx}";
+@source "../../node_modules/@workspace/widgets/src/**/*.{ts,tsx}";

@@ -1,0 +1,15 @@
+export const Permission = {
+  USERS_READ: "users:read",
+  USERS_CREATE: "users:create",
+  USERS_UPDATE: "users:update",
+  USERS_DELETE: "users:delete",
+  ROLES_READ: "roles:read",
+  ROLES_CREATE: "roles:create",
+  ROLES_UPDATE: "roles:update",
+  ROLES_DELETE: "roles:delete",
+  ROLES_ASSIGN: "roles:assign",
+  SETTINGS_READ: "settings:read",
+  SETTINGS_UPDATE: "settings:update",
+  AUDIT_READ: "audit:read",
+  DASHBOARD_READ: "dashboard:read",
+} as const

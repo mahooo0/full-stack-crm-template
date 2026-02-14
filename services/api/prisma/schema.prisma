@@ -1,0 +1,165 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_URI")
+}
+
+model User {
+  id String @id @default(uuid())
+
+  email     String  @unique
+  phone     String?
+  password  String
+  firstName String  @default("") @map("first_name")
+  lastName  String  @default("") @map("last_name")
+  position  String?
+
+  displayName String  @default("") @map("display_name")
+  picture     String?
+
+  status                UserStatus @default(ACTIVE)
+  requirePasswordChange Boolean    @default(false) @map("require_password_change")
+  passwordChangedAt     DateTime?  @map("password_changed_at")
+
+  isVerified         Boolean @default(false) @map("is_verified")
+  isTwoFactorEnabled Boolean @default(false) @map("is_two_factor_enabled")
+
+  method              AuthMethod @default(CREDENTIALS)
+  permissionsOverride String[]   @default([]) @map("permissions_override")
+
+  lastLoginAt DateTime? @map("last_login_at")
+  lastIp      String?   @map("last_ip")
+  lastUa      String?   @map("last_ua")
+
+  accounts        Account[]
+  roles           UserRole[]
+  passwordHistory PasswordHistory[]
+  actorAuditLogs  AuditLog[]        @relation("AuditLogActor")
+  targetAuditLogs AuditLog[]        @relation("AuditLogTarget")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Role {
+  id   String @id @default(uuid())
+  name String @unique
+
+  system      Boolean  @default(false)
+  permissions String[] @default([])
+
+  users UserRole[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Account {
+  id String @id @default(uuid())
+
+  type     String
+  provider String
+
+  refreshToken String? @map("refresh_token")
+  accessToken  String? @map("access_token")
+  expiresAt    BigInt  @map("expires_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String? @map("user_id")
+
+  @@map("accounts")
+}
+
+model Token {
+  id String @id @default(uuid())
+
+  email     String
+  token     String    @unique
+  type      TokenType
+  expiresIn DateTime  @map("expires_in")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("tokens")
+}
+
+model PasswordHistory {
+  id String @id @default(uuid())
+
+  userId       String @map("user_id")
+  passwordHash String @map("password_hash")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("password_history")
+}
+
+model AuditLog {
+  id String @id @default(uuid())
+
+  actorId    String?    @map("actor_id")
+  action     String
+  targetType String?    @map("target_type")
+  targetId   String?    @map("target_id")
+  meta       Json?
+  ip         String?
+  ua         String?
+  success    Boolean    @default(true)
+  errorCode  String?    @map("error_code")
+
+  actor  User? @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  target User? @relation("AuditLogTarget", fields: [targetId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  BLOCKED
+  DELETED
+}
+
+enum AuthMethod {
+  CREDENTIALS
+  GOOGLE
+}
+
+enum TokenType {
+  VERIFICATION
+  TWO_FACTOR
+  PASSWORD_RESET
+  INVITATION
+}
